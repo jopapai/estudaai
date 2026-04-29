@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>EstudaAí 2.0</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7b6cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EstudaAí">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Bricolage+Grotesque:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080912;--surface:#0f1020;--surface2:#161829;--surface3:#1c1f35;
+  --border:#23263d;--border2:#2e3250;
+  --accent:#7b6cff;--accent-glow:rgba(123,108,255,0.25);
+  --green:#3ddba8;--pink:#ff5c87;--gold:#ffcb47;--blue:#4da6ff;--orange:#ff8c42;
+  --text:#f0f0fa;--sub:#9494c0;--muted:#55557a;
+}
+html,body{height:100%;font-family:'Bricolage Grotesque',sans-serif;background:#04040a;color:var(--text);overflow:hidden;display:flex;justify-content:center;align-items:center}
+
+/* ─── PHONE SHELL ─── */
+.phone{width:393px;height:852px;background:var(--bg);border-radius:48px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(255,255,255,0.07),0 50px 150px rgba(0,0,0,0.9),0 0 80px rgba(123,108,255,0.08)}
+@media(max-height:880px){.phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+
+/* ─── GLOBAL ─── */
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 28px 0;font-size:12px;font-weight:700;flex-shrink:0;letter-spacing:0.02em}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ─── BOTTOM NAV ─── */
+.nav{display:flex;background:var(--surface);border-top:1px solid var(--border);padding:10px 0 22px;flex-shrink:0;position:relative}
+.nav::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(123,108,255,0.4),transparent)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all .2s}
+.ni-icon{font-size:21px;transition:transform .25s}
+.ni-label{font-size:9.5px;color:var(--muted);font-weight:600;letter-spacing:0.04em;text-transform:uppercase;transition:color .2s}
+.ni.active .ni-label{color:var(--accent)}
+.ni.active .ni-icon{transform:scale(1.18) translateY(-1px)}
+.ni-pip{width:4px;height:4px;border-radius:50%;background:var(--accent);margin-top:1px;opacity:0;transition:opacity .2s}
+.ni.active .ni-pip{opacity:1}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-weight:600;transition:all .2s}
+.btn:active{transform:scale(0.96)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#a46bff);color:#fff;border-radius:16px;padding:15px 24px;font-size:15px;box-shadow:0 8px 32px rgba(123,108,255,0.4)}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:14px;padding:12px 20px;font-size:14px}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ─── INPUTS ─── */
+.field{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--text);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.field:focus{border-color:var(--accent)}
+.field::placeholder{color:var(--muted)}
+textarea.field{resize:none;line-height:1.6}
+select.field{cursor:pointer}
+.label{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px}
+
+/* ─── CARDS ─── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:all .25s}
+.card:active{transform:scale(0.98)}
+
+/* ─── TOAST ─── */
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--surface3);border:1px solid var(--border2);border-radius:14px;padding:11px 20px;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:all .3s;z-index:999;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:none;align-items:flex-end;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-sheet{width:100%;background:var(--surface);border-radius:28px 28px 0 0;border-top:1px solid var(--border2);padding:24px;max-height:85%;overflow-y:auto;animation:slideSheet .3s cubic-bezier(.25,1,.5,1)}
+@keyframes slideSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;border-radius:99px;background:var(--border2);margin:0 auto 20px}
+.modal-title{font-family:'Cabinet Grotesk',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--sub);margin-bottom:20px}
+
+/* ══════════════════════════════
+   ONBOARDING
+══════════════════════════════ */
+#screen-onboard{background:var(--bg)}
+.ob-wrap{flex:1;display:flex;flex-direction:column;padding:40px 28px 32px;position:relative;overflow:hidden}
+.ob-glow{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(123,108,255,.25),transparent 70%);top:-80px;right:-80px;pointer-events:none}
+.ob-steps{display:flex;gap:6px;margin-bottom:40px}
+.ob-step{height:3px;border-radius:99px;background:var(--border);transition:all .4s}
+.ob-step.done{background:var(--accent)}
+.ob-icon{font-size:64px;margin-bottom:24px;animation:floatIcon 3s ease-in-out infinite}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.ob-h{font-family:'Cabinet Grotesk',sans-serif;font-size:30px;font-weight:900;line-height:1.15;letter-spacing:-.5px;margin-bottom:12px}
+.ob-p{font-size:15px;color:var(--sub);line-height:1.65;margin-bottom:32px}
+.ob-actions{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.ob-btn{width:100%;padding:17px;border-radius:18px;border:none;font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s}
+.ob-btn:active{transform:scale(.97)}
+.ob-btn-main{background:linear-gradient(135deg,var(--accent),#a46bff);color:#fff;box-shadow:0 10px 40px rgba(123,108,255,.45)}
+.ob-btn-skip{background:transparent;color:var(--sub);font-size:14px}
+
+/* ══════════════════════════════
+   HOME
+══════════════════════════════ */
+.home-top{padding:22px 24px 16px;display:flex;justify-content:space-between;align-items:flex-start}
+.home-greet{font-size:13px;color:var(--sub);margin-bottom:2px}
+.home-name{font-family:'Cabinet Grotesk',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.5px}
+.notif-btn{width:40px;height:40px;border-radius:14px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+
+.goal-banner{margin:0 24px 18px;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,rgba(123,108,255,.18),rgba(255,92,135,.12));border:1px solid rgba(123,108,255,.25);display:flex;align-items:center;gap:14px}
+.goal-left{flex:1}
+.goal-title{font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;margin-bottom:6px}
+.goal-bar-bg{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.goal-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#a46bff);border-radius:99px;transition:width .8s ease}
+.goal-pct{font-size:11px;color:var(--sub);margin-top:5px}
+.goal-emoji{font-size:36px}
+
+.sec-row{display:flex;justify-content:space-between;align-items:center;padding:0 24px;margin-bottom:12px}
+.sec-title{font-family:'Cabinet Grotesk',sans-serif;font-size:16px;font-weight:800}
+.sec-link{font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
+
+/* CATEGORY CHIPS */
+.chips-scroll{display:flex;gap:8px;padding:0 24px 4px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px}
+.chips-scroll::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;transition:all .2s;flex-shrink:0}
+.chip.active{background:rgba(123,108,255,.15);border-color:var(--accent);color:var(--accent)}
+.chip:not(.active){color:var(--sub)}
+
+/* DECK CARDS */
+.decks-scroll{display:flex;gap:14px;padding:0 24px 4px;overflow-x:auto;scrollbar-width:none;margin-bottom:22px}
+.decks-scroll::-webkit-scrollbar{display:none}
+.deck{min-width:155px;flex-shrink:0;border-radius:20px;padding:18px 16px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.deck:active{transform:scale(.96)}
+.deck-bg{position:absolute;inset:0;opacity:.12}
+.deck-emoji{font-size:28px;margin-bottom:10px;position:relative}
+.deck-name{font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:800;margin-bottom:2px;position:relative}
+.deck-meta{font-size:11px;color:var(--sub);position:relative;margin-bottom:12px}
+.deck-prog{height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
+.deck-prog-fill{height:100%;border-radius:99px}
+
+/* QUICK STATS */
+.qstats{display:flex;gap:10px;padding:0 24px;margin-bottom:22px}
+.qstat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px;text-align:center}
+.qstat-n{font-family:'Cabinet Grotesk',sans-serif;font-size:22px;font-weight:900}
+.qstat-l{font-size:10px;color:var(--sub);margin-top:2px;font-weight:600}
+
+/* ══════════════════════════════
+   EXPLORE / CATEGORIES
+══════════════════════════════ */
+.explore-header{padding:22px 24px 16px}
+.explore-title{font-family:'Cabinet Grotesk',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:4px}
+.explore-sub{font-size:13px;color:var(--sub)}
+
+.search-box{margin:0 24px 20px;position:relative}
+.search-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 16px 13px 44px;color:var(--text);font-family:'Bricolage Grotesque',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:17px}
+
+.cat-section{margin-bottom:28px}
+.cat-section-title{font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:800;color:var(--sub);letter-spacing:.06em;text-transform:uppercase;padding:0 24px;margin-bottom:12px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 24px}
+.cat-card{border-radius:18px;padding:18px 16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;border:1px solid var(--border)}
+.cat-card:active{transform:scale(.97)}
+.cat-card-emoji{font-size:30px;margin-bottom:10px}
+.cat-card-name{font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;margin-bottom:2px}
+.cat-card-count{font-size:11px;color:var(--sub)}
+.cat-card-arrow{position:absolute;top:16px;right:16px;font-size:14px;color:var(--muted)}
+
+/* SUB-CATEGORY */
+.subcat-header{padding:18px 24px 12px;display:flex;align-items:center;gap:12px}
+.subcat-list{padding:0 24px}
+.subcat-item{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.subcat-item:active{transform:scale(.98);border-color:var(--accent)}
+.subcat-icon{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.subcat-text{flex:1}
+.subcat-name{font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:800;margin-bottom:2px}
+.subcat-desc{font-size:11px;color:var(--sub)}
+.subcat-badge{font-size:11px;font-weight:700;color:var(--accent);background:rgba(123,108,255,.12);border-radius:8px;padding:3px 8px}
+
+/* ══════════════════════════════
+   FLASHCARD STUDY
+══════════════════════════════ */
+.fc-header{padding:18px 24px 14px;display:flex;align-items:center;gap:12px}
+.back{width:38px;height:38px;border-radius:13px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;flex-shrink:0;transition:all .2s}
+.back:active{transform:scale(.92)}
+.fc-hd{flex:1;min-width:0}
+.fc-htitle{font-family:'Cabinet Grotesk',sans-serif;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-hsub{font-size:11px;color:var(--sub)}
+.fc-hemoji{font-size:24px;flex-shrink:0}
+
+/* PROGRESS BAR */
+.fc-prog-wrap{padding:0 24px;margin-bottom:16px}
+.fc-prog-bar{height:4px;background:var(--border);border-radius:99px;overflow:hidden}
+.fc-prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),#a46bff);border-radius:99px;transition:width .5s ease}
+.fc-prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:6px}
+
+/* FLIP CARD */
+.fc-area{padding:0 24px;margin-bottom:16px}
+.fc-wrapper{perspective:1200px;height:230px;cursor:pointer}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center}
+.fc-front{background:var(--surface2);border:1px solid var(--border2)}
+.fc-back{background:linear-gradient(145deg,rgba(123,108,255,.18),rgba(123,108,255,.06));border:1px solid rgba(123,108,255,.4);transform:rotateY(180deg)}
+.fc-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin-bottom:14px;display:flex;align-items:center;gap:5px}
+.fc-q{font-family:'Cabinet Grotesk',sans-serif;font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.3px}
+.fc-a{font-size:14px;line-height:1.65;color:var(--green)}
+.fc-hint{font-size:11px;color:var(--muted);margin-top:14px}
+
+/* SWIPE INDICATOR */
+.swipe-ind{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+.swipe-dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.swipe-dot.active{width:24px;border-radius:99px;background:var(--accent)}
+
+/* RATING BUTTONS */
+.rate-row{display:flex;gap:10px;padding:0 24px;margin-bottom:14px}
+.rate-btn{flex:1;padding:13px 6px;border-radius:15px;border:none;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rate-btn:active{transform:scale(.93)}
+.rate-btn span{font-size:10px;font-weight:600;opacity:.7}
+.r-no{background:rgba(255,92,135,.15);color:var(--pink);border:1px solid rgba(255,92,135,.3)}
+.r-hard{background:rgba(255,203,71,.15);color:var(--gold);border:1px solid rgba(255,203,71,.3)}
+.r-ok{background:rgba(61,219,168,.15);color:var(--green);border:1px solid rgba(61,219,168,.3)}
+.r-easy{background:rgba(77,166,255,.15);color:var(--blue);border:1px solid rgba(77,166,255,.3)}
+
+/* CARD LIST */
+.clist{padding:0 24px}
+.ci{display:flex;align-items:flex-start;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:13px 14px;margin-bottom:9px;cursor:pointer;transition:all .2s}
+.ci:active{border-color:var(--accent);transform:scale(.98)}
+.ci-num{width:28px;height:28px;border-radius:9px;background:rgba(123,108,255,.13);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:900;flex-shrink:0}
+.ci-body{flex:1;min-width:0}
+.ci-q{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:3px}
+.ci-a{font-size:12px;color:var(--sub);line-height:1.4}
+.ci-status{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.s-right{background:var(--green)}.s-hard{background:var(--gold)}.s-wrong{background:var(--pink)}.s-new{background:var(--border2)}
+
+/* ══════════════════════════════
+   CREATE / AI
+══════════════════════════════ */
+.create-hd{padding:22px 24px 16px}
+.create-title{font-family:'Cabinet Grotesk',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:3px}
+.create-sub{font-size:13px;color:var(--sub)}
+
+.ig{margin:0 24px 14px}
+
+/* CONTEXT SELECTOR */
+.context-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 24px 14px}
+.ctx-btn{padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all .2s;text-align:center}
+.ctx-btn.sel{border-color:var(--accent);background:rgba(123,108,255,.12)}
+.ctx-btn:active{transform:scale(.96)}
+.ctx-emoji{font-size:22px;margin-bottom:4px}
+.ctx-name{font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:800}
+
+/* SUBJECT PICKER */
+.subject-flow{padding:0 24px;margin-bottom:14px}
+.sf-step{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;margin-bottom:8px;transition:all .2s}
+.sf-step:active{border-color:var(--accent)}
+.sf-step-icon{font-size:20px}
+.sf-step-text{flex:1}
+.sf-step-name{font-size:13px;font-weight:600}
+.sf-step-val{font-size:11px;color:var(--sub);margin-top:1px}
+.sf-step-arrow{color:var(--muted);font-size:14px}
+
+/* BIG GEN BTN */
+.gen-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 48px);margin:8px 24px 20px;padding:18px;background:linear-gradient(135deg,var(--accent),#a46bff);border:none;border-radius:18px;color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:17px;font-weight:900;cursor:pointer;transition:all .2s;box-shadow:0 12px 40px rgba(123,108,255,.4)}
+.gen-btn:active{transform:scale(.97)}
+.gen-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* AI OUTPUT */
+.ai-out{margin:0 24px 20px;border-radius:18px;border:1px solid rgba(123,108,255,.3);background:linear-gradient(135deg,rgba(123,108,255,.08),rgba(123,108,255,.02));display:none;overflow:hidden}
+.ai-out.show{display:block}
+.ai-out-hd{padding:14px 16px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(123,108,255,.15)}
+.ai-pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
+.ai-out-label{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+.ai-body{padding:14px 16px}
+
+/* ══════════════════════════════
+   POMODORO
+══════════════════════════════ */
+.pomo-hd{padding:22px 24px 16px}
+.pomo-title{font-family:'Cabinet Grotesk',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:3px}
+.pomo-sub{font-size:13px;color:var(--sub)}
+.session-tabs{display:flex;gap:6px;padding:0 24px;margin-bottom:20px}
+.stab{flex:1;padding:10px 4px;border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--sub);font-family:'Bricolage Grotesque',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+.stab.active{border-color:var(--accent);color:var(--accent);background:rgba(123,108,255,.1)}
+.pomo-ring-wrap{display:flex;justify-content:center;padding:0 24px 20px}
+.pomo-ring{position:relative;width:210px;height:210px}
+.p-svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.p-bg{fill:none;stroke:var(--surface3);stroke-width:10}
+.p-fill{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s}
+.p-inner{position:absolute;inset:18px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 4px 20px rgba(0,0,0,.3)}
+.p-time{font-family:'Cabinet Grotesk',sans-serif;font-size:44px;font-weight:900;letter-spacing:-2px;line-height:1}
+.p-mode{font-size:11px;color:var(--sub);margin-top:4px;font-weight:600}
+.p-session{font-size:10px;color:var(--muted);margin-top:2px}
+.pomo-ctrls{display:flex;gap:14px;justify-content:center;padding:0 24px 20px;align-items:center}
+.pc{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;font-size:19px;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.pc:active{transform:scale(.9)}
+.pc-main{width:68px;height:68px;background:var(--accent);color:#fff;font-size:24px;box-shadow:0 8px 30px rgba(123,108,255,.5)}
+.pc-sec{background:var(--surface);border:1px solid var(--border2)}
+.pomo-sstats{display:flex;gap:10px;padding:0 24px 18px}
+.task-select{margin:0 24px 16px}
+.task-pick{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;color:var(--text);font-family:'Bricolage Grotesque',sans-serif;font-size:13px;outline:none;cursor:pointer}
+.pomo-log{padding:0 24px}
+.pomo-log-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:11px 14px;margin-bottom:8px}
+.pli-icon{font-size:16px}
+.pli-text{flex:1;font-size:13px;font-weight:500}
+.pli-time{font-size:11px;color:var(--sub)}
+.pli-check{font-size:14px;color:var(--green)}
+
+/* ══════════════════════════════
+   PROFILE
+══════════════════════════════ */
+.prof-top{padding:24px 24px 16px;text-align:center}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--pink));display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;box-shadow:0 10px 40px rgba(123,108,255,.5)}
+.prof-name{font-family:'Cabinet Grotesk',sans-serif;font-size:23px;font-weight:900}
+.prof-tag{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:rgba(255,203,71,.13);border:1px solid rgba(255,203,71,.3);border-radius:99px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.05em}
+.prof-stats{display:flex;gap:1px;background:var(--border);margin:18px 24px;border-radius:18px;overflow:hidden}
+.ps{flex:1;background:var(--surface);padding:15px 8px;text-align:center}
+.ps:first-child{border-radius:18px 0 0 18px}
+.ps:last-child{border-radius:0 18px 18px 0}
+.ps-n{font-family:'Cabinet Grotesk',sans-serif;font-size:20px;font-weight:900}
+.ps-l{font-size:10px;color:var(--sub);margin-top:2px;font-weight:600}
+.plan-card2{margin:0 24px 20px;border-radius:18px;background:linear-gradient(135deg,rgba(123,108,255,.18),rgba(255,92,135,.1));border:1px solid rgba(123,108,255,.3);padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.pc2-l{font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;margin-bottom:3px}
+.pc2-s{font-size:12px;color:var(--sub)}
+.up-btn{background:var(--accent);border:none;border-radius:12px;padding:10px 16px;color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s}
+.up-btn:active{transform:scale(.95)}
+.menu-sec{padding:0 24px;margin-bottom:18px}
+.menu-sec-label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.mi{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:7px;cursor:pointer;transition:all .2s}
+.mi:active{transform:scale(.98)}
+.mi-icon{font-size:19px}
+.mi-text{flex:1;font-size:14px;font-weight:500}
+.mi-val{font-size:12px;color:var(--accent)}
+.mi-arr{color:var(--muted);font-size:13px}
+
+/* LOADING DOTS */
+.ldots{display:inline-flex;gap:4px;align-items:center}
+.ldots span{width:5px;height:5px;border-radius:50%;background:#fff;animation:ldot 1s infinite}
+.ldots span:nth-child(2){animation-delay:.15s}
+.ldots span:nth-child(3){animation-delay:.3s}
+@keyframes ldot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* ── ANIMS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .4s ease both}
+
+/* RESULT CARD */
+.result-card{background:var(--surface2);border-radius:13px;padding:13px 14px;margin-bottom:9px}
+.rc-q{font-size:13px;font-weight:600;margin-bottom:6px;line-height:1.4}
+.rc-a{font-size:12px;color:var(--green);line-height:1.5}
+.rc-num{font-size:10px;font-weight:800;color:var(--accent);margin-bottom:5px}
+
+/* COMPLETION SCREEN */
+.complete-screen{display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;flex:1}
+.complete-screen.show{display:flex}
+.complete-emoji{font-size:72px;margin-bottom:20px;animation:pop .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.complete-title{font-family:'Cabinet Grotesk',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px}
+.complete-sub{font-size:15px;color:var(--sub);margin-bottom:28px;line-height:1.6}
+.complete-scores{display:flex;gap:12px;margin-bottom:28px;width:100%}
+.cs{flex:1;border-radius:14px;padding:14px;text-align:center}
+.cs-n{font-family:'Cabinet Grotesk',sans-serif;font-size:24px;font-weight:900;margin-bottom:2px}
+.cs-l{font-size:11px;font-weight:600}
+.cs-green{background:rgba(61,219,168,.12);border:1px solid rgba(61,219,168,.3)}
+.cs-green .cs-n{color:var(--green)}
+.cs-gold{background:rgba(255,203,71,.12);border:1px solid rgba(255,203,71,.3)}
+.cs-gold .cs-n{color:var(--gold)}
+.cs-pink{background:rgba(255,92,135,.12);border:1px solid rgba(255,92,135,.3)}
+.cs-pink .cs-n{color:var(--pink)}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="status"><span id="clk">9:41</span><span style="font-size:13px">●●●○ 🔋87%</span></div>
+
+<!-- ════ ONBOARDING ════ -->
+<div class="screen active" id="screen-onboard">
+  <div class="ob-wrap">
+    <div class="ob-glow"></div>
+    <div class="ob-steps" id="ob-steps">
+      <div class="ob-step done" style="flex:2"></div>
+      <div class="ob-step" style="flex:1"></div>
+      <div class="ob-step" style="flex:1"></div>
+    </div>
+    <div id="ob-content">
+      <div class="ob-icon" id="ob-icon">🧠</div>
+      <div class="ob-h" id="ob-h">Aprenda de verdade,<br>não só decore.</div>
+      <div class="ob-p" id="ob-p">O EstudaAí usa IA para transformar qualquer conteúdo em flashcards personalizados para o seu nível de estudo.</div>
+    </div>
+    <div class="ob-actions">
+      <button class="ob-btn ob-btn-main" id="ob-main" onclick="obNext()">Começar →</button>
+      <button class="ob-btn ob-btn-skip" id="ob-skip" onclick="finishOnboard()">Já tenho conta — Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ HOME ════ -->
+<div class="screen" id="screen-home">
+  <div class="scroll">
+    <div class="home-top">
+      <div>
+        <div class="home-greet" id="greet">Bom dia! ☀️</div>
+        <div class="home-name">Olá, Estudante 👋</div>
+      </div>
+      <div class="notif-btn" onclick="showToast('🔔 Sem novas notificações')">🔔</div>
+    </div>
+
+    <div class="goal-banner">
+      <div class="goal-left">
+        <div class="goal-title">🎯 Meta de hoje: 20 cards</div>
+        <div class="goal-bar-bg"><div class="goal-bar-fill" id="goal-fill" style="width:65%"></div></div>
+        <div class="goal-pct">13 de 20 revisados • 65% concluído</div>
+      </div>
+      <div class="goal-emoji">🔥</div>
+    </div>
+
+    <div class="chips-scroll">
+      <div class="chip active" onclick="filterDecks('all', this)">Todos</div>
+      <div class="chip" onclick="filterDecks('colégio', this)">🏫 Colégio</div>
+      <div class="chip" onclick="filterDecks('faculdade', this)">🎓 Faculdade</div>
+      <div class="chip" onclick="filterDecks('concurso', this)">🏛️ Concurso</div>
+      <div class="chip" onclick="filterDecks('idioma', this)">🌍 Idiomas</div>
+    </div>
+
+    <div class="sec-row">
+      <div class="sec-title">Meus Decks</div>
+      <div class="sec-link" onclick="goTo('explore')">Ver todos</div>
+    </div>
+
+    <div class="decks-scroll" id="decks-container"></div>
+
+    <div class="qstats">
+      <div class="qstat"><div class="qstat-n" style="color:var(--accent)" id="qs-cards">86</div><div class="qstat-l">Cards estudados</div></div>
+      <div class="qstat"><div class="qstat-n" style="color:var(--green)" id="qs-acc">92%</div><div class="qstat-l">Taxa de acerto</div></div>
+      <div class="qstat"><div class="qstat-n" style="color:var(--gold)">🔥7</div><div class="qstat-l">Streak</div></div>
+    </div>
+
+    <div class="sec-row"><div class="sec-title">Continue estudando</div></div>
+    <div id="recent-list" style="padding:0 24px"></div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="nav">
+    <div class="ni active" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<!-- ════ EXPLORE ════ -->
+<div class="screen" id="screen-explore">
+  <div class="scroll">
+    <div class="explore-header">
+      <div class="explore-title">Explorar Matérias</div>
+      <div class="explore-sub">Escolha sua área de estudo</div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔎</span>
+      <input class="search-input" placeholder="Buscar matéria ou assunto..." oninput="searchCats(this.value)" id="search-input">
+    </div>
+
+    <div id="explore-content">
+      <!-- COLÉGIO -->
+      <div class="cat-section" data-cat="colégio">
+        <div class="cat-section-title">🏫 Ensino Médio / Colégio</div>
+        <div class="cat-grid">
+          <div class="cat-card" style="background:rgba(123,108,255,.07)" onclick="openSubcats('Matemática','🔢','colégio')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🔢</div>
+            <div class="cat-card-name">Matemática</div>
+            <div class="cat-card-count">Álgebra, Geometria, Cálculo...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(61,219,168,.07)" onclick="openSubcats('Ciências','🔬','colégio')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🔬</div>
+            <div class="cat-card-name">Ciências</div>
+            <div class="cat-card-count">Física, Química, Biologia</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,203,71,.07)" onclick="openSubcats('História','📜','colégio')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">📜</div>
+            <div class="cat-card-name">História & Geo</div>
+            <div class="cat-card-count">Brasil, Mundo, Geopolítica</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,92,135,.07)" onclick="openSubcats('Linguagens','📖','colégio')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">📖</div>
+            <div class="cat-card-name">Linguagens</div>
+            <div class="cat-card-count">Português, Literatura, Redação</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FACULDADE -->
+      <div class="cat-section" data-cat="faculdade">
+        <div class="cat-section-title">🎓 Faculdade / Superior</div>
+        <div class="cat-grid">
+          <div class="cat-card" style="background:rgba(77,166,255,.07)" onclick="openSubcats('Direito','⚖️','faculdade')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">⚖️</div>
+            <div class="cat-card-name">Direito</div>
+            <div class="cat-card-count">Civil, Penal, Constitucional...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,140,66,.07)" onclick="openSubcats('Medicina','🩺','faculdade')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🩺</div>
+            <div class="cat-card-name">Medicina</div>
+            <div class="cat-card-count">Anatomia, Fisiologia, Clínica...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(123,108,255,.07)" onclick="openSubcats('Engenharia','⚙️','faculdade')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">⚙️</div>
+            <div class="cat-card-name">Engenharia</div>
+            <div class="cat-card-count">Elétrica, Civil, Mecânica...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(61,219,168,.07)" onclick="openSubcats('Administração','📊','faculdade')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">📊</div>
+            <div class="cat-card-name">Administração</div>
+            <div class="cat-card-count">Marketing, Finanças, RH, TQM...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,92,135,.07)" onclick="openSubcats('Psicologia','🧠','faculdade')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🧠</div>
+            <div class="cat-card-name">Psicologia</div>
+            <div class="cat-card-count">Clínica, Cognitiva, Social...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,203,71,.07)" onclick="openSubcats('Contabilidade','💰','faculdade')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">💰</div>
+            <div class="cat-card-name">Contabilidade</div>
+            <div class="cat-card-count">Contábil, Fiscal, Auditoria...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONCURSOS -->
+      <div class="cat-section" data-cat="concurso">
+        <div class="cat-section-title">🏛️ Concursos Públicos</div>
+        <div class="cat-grid">
+          <div class="cat-card" style="background:rgba(77,166,255,.07)" onclick="openSubcats('Dir. Constitucional','⚖️','concurso')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">📋</div>
+            <div class="cat-card-name">Dir. Constitucional</div>
+            <div class="cat-card-count">CF/88, Direitos Fundamentais...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,140,66,.07)" onclick="openSubcats('Dir. Administrativo','🏛️','concurso')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🏛️</div>
+            <div class="cat-card-name">Dir. Administrativo</div>
+            <div class="cat-card-count">Atos, Licitações, Improbidade...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(61,219,168,.07)" onclick="openSubcats('Língua Portuguesa','📝','concurso')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">📝</div>
+            <div class="cat-card-name">Língua Portuguesa</div>
+            <div class="cat-card-count">Gramática, Texto, Interpretação</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,92,135,.07)" onclick="openSubcats('Raciocínio Lógico','🔢','concurso')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🔢</div>
+            <div class="cat-card-name">Raciocínio Lógico</div>
+            <div class="cat-card-count">Proposições, Conjuntos, Tabelas</div>
+          </div>
+          <div class="cat-card" style="background:rgba(123,108,255,.07)" onclick="openSubcats('Informática','💻','concurso')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">💻</div>
+            <div class="cat-card-name">Informática</div>
+            <div class="cat-card-count">Office, Redes, Segurança...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,203,71,.07)" onclick="openSubcats('Atualidades','🌎','concurso')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🌎</div>
+            <div class="cat-card-name">Atualidades</div>
+            <div class="cat-card-count">Política, Economia, Mundo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IDIOMAS -->
+      <div class="cat-section" data-cat="idioma">
+        <div class="cat-section-title">🌍 Idiomas</div>
+        <div class="cat-grid">
+          <div class="cat-card" style="background:rgba(77,166,255,.07)" onclick="openSubcats('Inglês','🇬🇧','idioma')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🇬🇧</div>
+            <div class="cat-card-name">Inglês</div>
+            <div class="cat-card-count">Business, Conversação, TOEFL...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,92,135,.07)" onclick="openSubcats('Espanhol','🇪🇸','idioma')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🇪🇸</div>
+            <div class="cat-card-name">Espanhol</div>
+            <div class="cat-card-count">DELE, SIELE, Conversação...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(255,203,71,.07)" onclick="openSubcats('Chinês','🇨🇳','idioma')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🇨🇳</div>
+            <div class="cat-card-name">Mandarim</div>
+            <div class="cat-card-count">HSK, Caracteres, Pinyin...</div>
+          </div>
+          <div class="cat-card" style="background:rgba(61,219,168,.07)" onclick="openSubcats('Francês','🇫🇷','idioma')">
+            <div class="cat-card-arrow">›</div>
+            <div class="cat-card-emoji">🇫🇷</div>
+            <div class="cat-card-name">Francês</div>
+            <div class="cat-card-count">DELF, Gramática, Vocabulário</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="nav">
+    <div class="ni" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni active" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<!-- ════ SUBCATEGORY ════ -->
+<div class="screen" id="screen-subcat">
+  <div class="scroll">
+    <div class="subcat-header">
+      <div class="back" onclick="goTo('explore')">←</div>
+      <div style="flex:1">
+        <div class="fc-htitle" id="subcat-title">Subcategorias</div>
+        <div class="fc-hsub" id="subcat-sub">Escolha o tópico específico</div>
+      </div>
+      <div id="subcat-emoji" style="font-size:26px"></div>
+    </div>
+    <div class="subcat-list" id="subcat-list"></div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="nav">
+    <div class="ni" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni active" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<!-- ════ FLASHCARD STUDY ════ -->
+<div class="screen" id="screen-fc">
+  <div class="fc-header">
+    <div class="back" onclick="goBack()">←</div>
+    <div class="fc-hd">
+      <div class="fc-htitle" id="fc-title">Deck</div>
+      <div class="fc-hsub" id="fc-sub">0 cards</div>
+    </div>
+    <div id="fc-emoji" style="font-size:24px">📚</div>
+  </div>
+
+  <!-- STUDY VIEW -->
+  <div id="fc-study-view" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+    <div class="fc-prog-wrap">
+      <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-prog" style="width:0%"></div></div>
+      <div class="fc-prog-label"><span id="fc-prog-l">Card 1 de 0</span><span id="fc-score-l">Acertos: 0</span></div>
+    </div>
+
+    <div class="scroll" style="flex:1">
+      <div class="swipe-ind" id="swipe-ind"></div>
+
+      <div class="fc-area">
+        <div class="fc-wrapper" onclick="flipCard()">
+          <div class="fc-card" id="fc-card">
+            <div class="fc-face fc-front">
+              <div class="fc-tag">📌 Pergunta</div>
+              <div class="fc-q" id="fc-q">Carregando...</div>
+              <div class="fc-hint">Toque para revelar →</div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-tag" style="color:var(--green)">✓ Resposta</div>
+              <div class="fc-a" id="fc-a"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rate-row" id="rate-row" style="display:none">
+        <button class="rate-btn r-no" onclick="rateCard('wrong')">✗<span>Errei</span></button>
+        <button class="rate-btn r-hard" onclick="rateCard('hard')">~<span>Difícil</span></button>
+        <button class="rate-btn r-ok" onclick="rateCard('right')">✓<span>Acertei</span></button>
+        <button class="rate-btn r-easy" onclick="rateCard('easy')">⚡<span>Fácil</span></button>
+      </div>
+
+      <div class="sec-row" style="margin-top:8px"><div class="sec-title" style="font-size:14px">Todos os cards</div><div class="sec-link" onclick="goTo('create')">+ Criar</div></div>
+      <div class="clist" id="clist"></div>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- COMPLETION -->
+  <div class="complete-screen" id="complete-screen">
+    <div class="complete-emoji">🎉</div>
+    <div class="complete-title">Deck concluído!</div>
+    <div class="complete-sub" id="complete-sub">Você revisou todos os cards desta sessão.</div>
+    <div class="complete-scores">
+      <div class="cs cs-green"><div class="cs-n" id="cs-right">0</div><div class="cs-l" style="color:var(--green)">Acertei</div></div>
+      <div class="cs cs-gold"><div class="cs-n" id="cs-hard">0</div><div class="cs-l" style="color:var(--gold)">Difícil</div></div>
+      <div class="cs cs-pink"><div class="cs-n" id="cs-wrong">0</div><div class="cs-l" style="color:var(--pink)">Errei</div></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="restartDeck()">🔄 Estudar novamente</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="goBack()">← Voltar</button>
+  </div>
+
+  <div class="nav">
+    <div class="ni" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<!-- ════ CREATE ════ -->
+<div class="screen" id="screen-create">
+  <div class="scroll">
+    <div class="create-hd">
+      <div class="create-title">✨ Criar com IA</div>
+      <div class="create-sub">Flashcards ultra-específicos em segundos</div>
+    </div>
+
+    <!-- CONTEXT -->
+    <div class="ig"><div class="label">1. Contexto de estudo</div></div>
+    <div class="context-grid" id="ctx-grid">
+      <div class="ctx-btn sel" onclick="selectCtx(this,'colégio')"><div class="ctx-emoji">🏫</div><div class="ctx-name">Colégio / ENEM</div></div>
+      <div class="ctx-btn" onclick="selectCtx(this,'faculdade')"><div class="ctx-emoji">🎓</div><div class="ctx-name">Faculdade</div></div>
+      <div class="ctx-btn" onclick="selectCtx(this,'concurso')"><div class="ctx-emoji">🏛️</div><div class="ctx-name">Concurso</div></div>
+      <div class="ctx-btn" onclick="selectCtx(this,'idioma')"><div class="ctx-emoji">🌍</div><div class="ctx-name">Idiomas</div></div>
+    </div>
+
+    <!-- SUBJECT PICKER -->
+    <div class="ig" style="margin-top:4px"><div class="label">2. Matéria e tópico</div></div>
+    <div class="subject-flow">
+      <div class="sf-step" onclick="openSubjectPicker()" id="subj-picker">
+        <span class="sf-step-icon">📚</span>
+        <div class="sf-step-text">
+          <div class="sf-step-name" id="subj-name">Selecionar matéria</div>
+          <div class="sf-step-val" id="subj-val">Toque para escolher</div>
+        </div>
+        <span class="sf-step-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="ig"><div class="label">3. Idioma dos flashcards</div></div>
+    <div class="ig">
+      <select class="field" id="lang-sel">
+        <option value="pt">🇧🇷 Português</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="zh">🇨🇳 中文 (Mandarim)</option>
+      </select>
+    </div>
+
+    <div class="ig"><div class="label">4. Quantidade</div></div>
+    <div class="ig">
+      <select class="field" id="qty-sel">
+        <option value="5">5 flashcards — rápido</option>
+        <option value="10" selected>10 flashcards — ideal</option>
+        <option value="15">15 flashcards — completo</option>
+        <option value="20">20 flashcards — Pro ✨</option>
+      </select>
+    </div>
+
+    <div class="ig"><div class="label">5. Seu conteúdo</div></div>
+    <div class="ig">
+      <textarea class="field" id="content-in" style="min-height:110px" placeholder="Cole aqui: texto do livro, resumo de aula, artigo, enunciado de lei, vocabulário... A IA se adapta ao contexto escolhido acima."></textarea>
+    </div>
+
+    <div class="ig"><div class="label">Nome do deck (opcional)</div></div>
+    <div class="ig"><input class="field" id="deck-in" placeholder="Ex: Direito Civil — Contratos" type="text"></div>
+
+    <button class="gen-btn" id="gen-btn" onclick="generateCards()">
+      <span id="gen-icon">✨</span>
+      <span id="gen-txt">Gerar Flashcards</span>
+    </button>
+
+    <div class="ai-out" id="ai-out">
+      <div class="ai-out-hd"><div class="ai-pulse" id="ai-pulse"></div><div class="ai-out-label" id="ai-lbl">Gerando com IA...</div></div>
+      <div class="ai-body" id="ai-body"></div>
+    </div>
+
+    <div style="height:30px"></div>
+  </div>
+  <div class="nav">
+    <div class="ni" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni active" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<!-- ════ SUBJECT PICKER MODAL ════ -->
+<div class="modal-overlay" id="subj-modal" onclick="closeSubjModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Escolha a matéria</div>
+    <div class="modal-sub" id="modal-sub">Selecione o tópico específico para IA gerar cards mais precisos</div>
+    <div id="modal-subj-list"></div>
+  </div>
+</div>
+
+<!-- ════ POMODORO ════ -->
+<div class="screen" id="screen-pomodoro">
+  <div class="scroll">
+    <div class="pomo-hd">
+      <div class="pomo-title">⏱️ Foco Total</div>
+      <div class="pomo-sub">Técnica Pomodoro com IA</div>
+    </div>
+    <div class="session-tabs">
+      <button class="stab active" onclick="setSess('focus',this)">🎯 Foco<br><span style="font-size:9px;opacity:.7">25 min</span></button>
+      <button class="stab" onclick="setSess('short',this)">☕ Pausa<br><span style="font-size:9px;opacity:.7">5 min</span></button>
+      <button class="stab" onclick="setSess('long',this)">🛋️ Longa<br><span style="font-size:9px;opacity:.7">15 min</span></button>
+    </div>
+    <div class="pomo-ring-wrap">
+      <div class="pomo-ring">
+        <svg class="p-svg" viewBox="0 0 210 210">
+          <circle class="p-bg" cx="105" cy="105" r="95"/>
+          <circle class="p-fill" id="p-fill" cx="105" cy="105" r="95" stroke-dasharray="597" stroke-dashoffset="0"/>
+        </svg>
+        <div class="p-inner">
+          <div class="p-time" id="p-time">25:00</div>
+          <div class="p-mode" id="p-mode">Pronto</div>
+          <div class="p-session" id="p-session">Sessão 1 de 4</div>
+        </div>
+      </div>
+    </div>
+    <div class="pomo-ctrls">
+      <button class="pc pc-sec" onclick="resetPomo()" title="Reiniciar">↺</button>
+      <button class="pc pc-main" id="pc-main" onclick="togglePomo()">▶</button>
+      <button class="pc pc-sec" onclick="skipPomo()" title="Pular">⏭</button>
+    </div>
+    <div class="task-select">
+      <div class="label" style="margin-bottom:8px">Estudando agora</div>
+      <select class="task-pick" id="pomo-task">
+        <option>📚 Nenhum deck selecionado</option>
+        <option>🔢 Matemática — Geometria</option>
+        <option>📜 História — República Velha</option>
+        <option>🇬🇧 Inglês — Present Perfect</option>
+        <option>⚖️ Dir. Constitucional — CF/88</option>
+      </select>
+    </div>
+    <div class="pomo-sstats">
+      <div class="qstat"><div class="qstat-n" style="color:var(--accent)" id="ss-today">0</div><div class="qstat-l">Sessões hoje</div></div>
+      <div class="qstat"><div class="qstat-n" style="color:var(--green)" id="ss-min">0min</div><div class="qstat-l">Foco total</div></div>
+      <div class="qstat"><div class="qstat-n" style="color:var(--gold)">🔥7</div><div class="qstat-l">Streak</div></div>
+    </div>
+    <div class="sec-row"><div class="sec-title" style="font-size:14px">Histórico</div></div>
+    <div class="pomo-log" id="pomo-log">
+      <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Nenhuma sessão concluída ainda 📊</div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="nav">
+    <div class="ni" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni active" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<!-- ════ PROFILE ════ -->
+<div class="screen" id="screen-profile">
+  <div class="scroll">
+    <div class="prof-top">
+      <div class="avatar">🧑‍🎓</div>
+      <div class="prof-name">Estudante</div>
+      <div class="prof-tag">✨ PLANO PRO</div>
+    </div>
+    <div class="prof-stats">
+      <div class="ps"><div class="ps-n" style="color:var(--accent)">86</div><div class="ps-l">Cards</div></div>
+      <div class="ps"><div class="ps-n" style="color:var(--gold)">🔥7</div><div class="ps-l">Streak</div></div>
+      <div class="ps"><div class="ps-n" style="color:var(--green)">4</div><div class="ps-l">Decks</div></div>
+      <div class="ps"><div class="ps-n">4h</div><div class="ps-l">Foco</div></div>
+    </div>
+    <div class="plan-card2">
+      <div><div class="pc2-l">Plano Pro Ativo ✨</div><div class="pc2-s">R$35/mês · Próx: 15 Mai 2025</div></div>
+      <button class="up-btn" onclick="showToast('Gerenciando plano...')">Gerenciar</button>
+    </div>
+    <div class="menu-sec">
+      <div class="menu-sec-label">Conta</div>
+      <div class="mi"><span class="mi-icon">👤</span><span class="mi-text">Nome e foto</span><span class="mi-arr">›</span></div>
+      <div class="mi"><span class="mi-icon">🔔</span><span class="mi-text">Notificações</span><span class="mi-val">Ativas</span><span class="mi-arr">›</span></div>
+      <div class="mi"><span class="mi-icon">🌍</span><span class="mi-text">Idioma do app</span><span class="mi-val">Português</span><span class="mi-arr">›</span></div>
+    </div>
+    <div class="menu-sec">
+      <div class="menu-sec-label">Estudo</div>
+      <div class="mi"><span class="mi-icon">⏰</span><span class="mi-text">Lembrete diário</span><span class="mi-val">19:00</span><span class="mi-arr">›</span></div>
+      <div class="mi"><span class="mi-icon">🎯</span><span class="mi-text">Meta de cards/dia</span><span class="mi-val">20</span><span class="mi-arr">›</span></div>
+      <div class="mi"><span class="mi-icon">🧠</span><span class="mi-text">Algoritmo de revisão</span><span class="mi-val">SM-2</span><span class="mi-arr">›</span></div>
+    </div>
+    <div class="menu-sec">
+      <div class="menu-sec-label">App</div>
+      <div class="mi"><span class="mi-icon">🌙</span><span class="mi-text">Modo escuro</span><span class="mi-val" style="color:var(--green)">Ativo</span><span class="mi-arr">›</span></div>
+      <div class="mi"><span class="mi-icon">💾</span><span class="mi-text">Exportar decks (.csv)</span><span class="mi-arr">›</span></div>
+      <div class="mi"><span class="mi-icon">⭐</span><span class="mi-text">Avaliar na App Store</span><span class="mi-arr">›</span></div>
+      <div class="mi" onclick="showToast('Até logo! 👋')"><span class="mi-icon">🚪</span><span class="mi-text" style="color:var(--pink)">Sair</span><span class="mi-arr">›</span></div>
+    </div>
+    <div style="height:30px"></div>
+  </div>
+  <div class="nav">
+    <div class="ni" onclick="goTo('home')"><div class="ni-icon">🏠</div><div class="ni-label">Início</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('explore')"><div class="ni-icon">🔍</div><div class="ni-label">Explorar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('create')"><div class="ni-icon">✨</div><div class="ni-label">Criar</div><div class="ni-pip"></div></div>
+    <div class="ni" onclick="goTo('pomodoro')"><div class="ni-icon">⏱️</div><div class="ni-label">Foco</div><div class="ni-pip"></div></div>
+    <div class="ni active" onclick="goTo('profile')"><div class="ni-icon">👤</div><div class="ni-label">Perfil</div><div class="ni-pip"></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+// DATA
+// ═══════════════════════════════════
+const SUBCATS = {
+  'Matemática': {
+    colégio: [
+      {n:'Álgebra',d:'Equações, inequações, sistemas',i:'➗',hint:'foco em equações de 1º e 2º grau'},
+      {n:'Geometria Plana',d:'Áreas, perímetros, ângulos',i:'📐',hint:'triângulos, quadriláteros, círculo'},
+      {n:'Geometria Espacial',d:'Volumes e superfícies',i:'🔷',hint:'prismas, pirâmides, esferas'},
+      {n:'Funções',d:'1º grau, 2º grau, exponencial',i:'📈',hint:'gráficos e comportamento'},
+      {n:'Trigonometria',d:'Seno, cosseno, tangente',i:'📏',hint:'triângulo retângulo e círculo trigonométrico'},
+      {n:'Probabilidade',d:'Contagem e estatística',i:'🎲',hint:'análise combinatória'},
+    ]
+  },
+  'Ciências': {
+    colégio: [
+      {n:'Física — Mecânica',d:'Cinemática e dinâmica',i:'⚙️',hint:'leis de Newton, movimentos'},
+      {n:'Física — Termodinâmica',d:'Calor e temperatura',i:'🌡️',hint:'leis da termodinâmica'},
+      {n:'Física — Óptica e Ondas',d:'Luz, som e ondas',i:'🌈',hint:'reflexão, refração, difração'},
+      {n:'Química Orgânica',d:'Carbono e compostos',i:'⚗️',hint:'funções orgânicas e reações'},
+      {n:'Química Inorgânica',d:'Ácidos, bases e sais',i:'🧪',hint:'reações, pH, estequiometria'},
+      {n:'Biologia Celular',d:'Célula e metabolismo',i:'🔬',hint:'organelas, fotossíntese, respiração'},
+      {n:'Genética',d:'DNA, genes e hereditariedade',i:'🧬',hint:'Mendel, meiose, mutações'},
+      {n:'Ecologia',d:'Ecossistemas e cadeias',i:'🌿',hint:'biomas, relações ecológicas'},
+    ]
+  },
+  'Direito': {
+    faculdade: [
+      {n:'Direito Civil — Parte Geral',d:'Pessoa, bens e fatos jurídicos',i:'📋',hint:'Código Civil, arts. 1-232'},
+      {n:'Direito Civil — Contratos',d:'Teoria geral e contratos típicos',i:'🤝',hint:'compra e venda, locação, prestação de serviços'},
+      {n:'Direito Civil — Família',d:'Casamento, divórcio e filiação',i:'👨‍👩‍👧',hint:'ECA, guarda, alimentos'},
+      {n:'Direito Penal — PG',d:'Teoria do crime e punição',i:'⚖️',hint:'dolo, culpa, imputabilidade'},
+      {n:'Direito Penal — PE',d:'Crimes em espécie',i:'🔒',hint:'CP arts. 121 em diante'},
+      {n:'Dir. Constitucional',d:'CF/88, direitos e garantias',i:'📜',hint:'art. 5º, organização do Estado'},
+      {n:'Direito Processual',d:'Processo Civil e Penal',i:'🏛️',hint:'CPC, CPP, recursos'},
+      {n:'Direito do Trabalho',d:'CLT e relações trabalhistas',i:'💼',hint:'contrato, jornada, rescisão'},
+    ]
+  },
+  'Medicina': {
+    faculdade: [
+      {n:'Anatomia Humana',d:'Sistemas e estruturas do corpo',i:'🦴',hint:'nomenclatura anatômica, sistemas'},
+      {n:'Fisiologia',d:'Funcionamento dos órgãos',i:'❤️',hint:'cardiovascular, respiratório, renal'},
+      {n:'Bioquímica',d:'Metabolismo e biomoléculas',i:'⚗️',hint:'glicólise, ciclo de Krebs, proteínas'},
+      {n:'Farmacologia',d:'Medicamentos e mecanismos',i:'💊',hint:'agonistas, antagonistas, classes'},
+      {n:'Semiologia',d:'Anamnese e exame físico',i:'🩺',hint:'sinais vitais, propedêutica'},
+      {n:'Clínica Médica',d:'Doenças internas',i:'🏥',hint:'diagnóstico e tratamento'},
+    ]
+  },
+  'Administração': {
+    faculdade: [
+      {n:'Administração Geral',d:'Fayol, Taylor e funções adm.',i:'📊',hint:'PODC: planejar, organizar, dirigir, controlar'},
+      {n:'Marketing',d:'Mix, segmentação e branding',i:'📣',hint:'4Ps, buyer persona, funil de vendas'},
+      {n:'Gestão de Pessoas / RH',d:'Recrutamento, cargos e salários',i:'👥',hint:'avaliação de desempenho, liderança'},
+      {n:'Finanças Corporativas',d:'Análise e tomada de decisão',i:'💰',hint:'VPL, TIR, fluxo de caixa'},
+      {n:'Logística e Operações',d:'Supply chain e processos',i:'🚚',hint:'estoques, lean, kanban'},
+      {n:'Estratégia Empresarial',d:'Planejamento e competitividade',i:'♟️',hint:'SWOT, 5 forças de Porter, BSC'},
+      {n:'Gestão da Qualidade',d:'TQM, ISO e processos',i:'✅',hint:'PDCA, 6 Sigma, Kaizen'},
+      {n:'Empreendedorismo',d:'Startups e inovação',i:'🚀',hint:'Canvas, lean startup, pitch'},
+    ]
+  },
+  'Dir. Constitucional': {
+    concurso: [
+      {n:'Princípios Fundamentais',d:'Arts. 1º ao 4º da CF/88',i:'📋',hint:'fundamentos e objetivos da República'},
+      {n:'Direitos Fundamentais',d:'Art. 5º — rol de direitos',i:'🛡️',hint:'remédios constitucionais: HC, MS, MI'},
+      {n:'Organização do Estado',d:'União, estados e municípios',i:'🗺️',hint:'competências, repartição'},
+      {n:'Poder Executivo',d:'Presidente e atribuições',i:'🏛️',hint:'mandato, eleição, ministros'},
+      {n:'Poder Legislativo',d:'Congresso e processo legislativo',i:'📜',hint:'câmara, senado, leis'},
+      {n:'Poder Judiciário',d:'STF, STJ e tribunais',i:'⚖️',hint:'competências, súmulas vinculantes'},
+    ]
+  },
+  'Dir. Administrativo': {
+    concurso: [
+      {n:'Princípios Admin.',d:'LIMPE e outros',i:'📌',hint:'legalidade, impessoalidade, moralidade, publicidade, eficiência'},
+      {n:'Atos Administrativos',d:'Conceito, requisitos e espécies',i:'📋',hint:'vinculado x discricionário, atributos'},
+      {n:'Licitações — Lei 14.133',d:'Nova lei de licitações',i:'🏗️',hint:'modalidades, fases, dispensa'},
+      {n:'Improbidade Admin.',d:'Lei 8.429/92',i:'⚠️',hint:'atos de improbidade e sanções'},
+      {n:'Agentes Públicos',d:'Servidores e estatuto',i:'👔',hint:'RJU, estabilidade, remuneração'},
+      {n:'Controle da Admin.',d:'Interno, externo e TCU',i:'🔍',hint:'controle pelo Legislativo, Judiciário, MP'},
+    ]
+  },
+  'Inglês': {
+    idioma: [
+      {n:'Gramática Básica',d:'Verb tenses, articles, prepositions',i:'📝',hint:'presente simples, passado simples'},
+      {n:'Verbos Irregulares',d:'Top 100 irregular verbs',i:'🔄',hint:'infinitive, simple past, past participle'},
+      {n:'Business English',d:'Vocab for work and meetings',i:'💼',hint:'emails, presentations, negotiations'},
+      {n:'Phrasal Verbs',d:'Turn up, give in, go on...',i:'🔀',hint:'mais usados no dia a dia'},
+      {n:'Vocabulário TOEFL',d:'Academic word list',i:'🎓',hint:'AWL — Academic Word List'},
+      {n:'Conversação',d:'Everyday phrases and idioms',i:'💬',hint:'small talk, social situations'},
+    ]
+  },
+  'Chinês': {
+    idioma: [
+      {n:'HSK 1 — Básico',d:'150 palavras mais usadas',i:'🀄',hint:'vocabulário nível iniciante'},
+      {n:'HSK 2 — Elementar',d:'300 palavras — nível A2',i:'📖',hint:'frases simples do dia a dia'},
+      {n:'Caracteres Comuns',d:'Radicais e escrita',i:'✍️',hint:'os 200 radicais mais importantes'},
+      {n:'Pinyin',d:'Sistema de romanização',i:'🔤',hint:'tons e pronúncia correta'},
+      {n:'Gramática Básica',d:'Estrutura de frases em mandarim',i:'📐',hint:'SVO, partículas, negação'},
+    ]
+  },
+  'Espanhol': {
+    idioma: [
+      {n:'Gramática DELE B1',d:'Subjuntivo, ser/estar...',i:'📝',hint:'diferenças ser x estar, por x para'},
+      {n:'Vocabulário Cotidiano',d:'Palavras mais usadas',i:'💬',hint:'família, trabalho, saúde, comida'},
+      {n:'False Friends',d:'Palavras que parecem iguais',i:'⚠️',hint:'embarazada, borracha, polvo...'},
+    ]
+  }
+};
+
+// Default deck data
+const MY_DECKS = [
+  {name:'Matemática',emoji:'🔢',sub:'Geometria Plana',context:'colégio',color:'rgba(123,108,255,.15)',border:'rgba(123,108,255,.3)',prog:75,cards:[
+    {q:'Qual a fórmula da área do triângulo?',a:'A = (base × altura) / 2'},
+    {q:'Qual a fórmula da área do círculo?',a:'A = π × r²'},
+    {q:'O que é o Teorema de Pitágoras?',a:'Em triângulo retângulo: a² = b² + c² (hipotenusa² = soma dos quadrados dos catetos)'},
+    {q:'Quantos graus tem a soma dos ângulos internos de um triângulo?',a:'180 graus, sempre.'},
+    {q:'O que é um ângulo reto?',a:'Ângulo de exatamente 90 graus, formado por duas retas perpendiculares.'},
+  ]},
+  {name:'Dir. Constitucional',emoji:'⚖️',sub:'Direitos Fundamentais',context:'concurso',color:'rgba(77,166,255,.15)',border:'rgba(77,166,255,.3)',prog:55,cards:[
+    {q:'O que são remédios constitucionais?',a:'Instrumentos jurídicos previstos na CF/88 para proteger direitos fundamentais: Habeas Corpus, Mandado de Segurança, Habeas Data, Mandado de Injunção e Ação Popular.'},
+    {q:'Quando cabe Habeas Corpus?',a:'Quando alguém sofre violência ou coação em sua liberdade de locomoção por ilegalidade ou abuso de poder (art. 5º, LXVIII, CF).'},
+    {q:'Quais os fundamentos da República Federativa do Brasil?',a:'Soberania, Cidadania, Dignidade da pessoa humana, Valores sociais do trabalho e da livre iniciativa, Pluralismo político (art. 1º, CF) — mnemônico: SCDVP.'},
+    {q:'O que é cláusula pétrea?',a:'Norma constitucional imutável — não pode ser abolida nem por emenda. São: forma federativa, voto direto/secreto/universal/periódico, separação dos poderes e direitos/garantias fundamentais.'},
+  ]},
+  {name:'Inglês',emoji:'🇬🇧',sub:'Business English',context:'idioma',color:'rgba(61,219,168,.15)',border:'rgba(61,219,168,.3)',prog:90,cards:[
+    {q:'What does "leverage" mean in business?',a:'To use something to maximum advantage. E.g., "We can leverage our existing customer base to grow sales."'},
+    {q:'How to say "cobrar" formally in English?',a:'"To invoice", "to charge", or "to bill". Example: "Please invoice us by the end of the month."'},
+    {q:'What is "ROI"?',a:'Return on Investment — the profit or benefit gained from an investment relative to its cost. Formula: ROI = (Net Profit / Cost) × 100%'},
+  ]},
+  {name:'Administração',emoji:'📊',sub:'Marketing — 4Ps',context:'faculdade',color:'rgba(255,203,71,.15)',border:'rgba(255,203,71,.3)',prog:30,cards:[
+    {q:'O que são os 4Ps do Marketing?',a:'Produto (o que você vende), Preço (quanto cobra), Praça/Place (onde distribui) e Promoção (como comunica). Criados por Jerome McCarthy em 1960.'},
+    {q:'O que é segmentação de mercado?',a:'Divisão do mercado em grupos homogêneos de consumidores com necessidades semelhantes. Pode ser demográfica, geográfica, psicográfica ou comportamental.'},
+    {q:'Qual a diferença entre marketing e vendas?',a:'Marketing cria demanda e posiciona o produto; Vendas converte leads em clientes. Marketing é estratégico e de longo prazo; Vendas é tático e imediato.'},
+  ]},
+];
+
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+let curScreen = 'onboard', prevScreen = 'home';
+let curDeck = null, cardIdx = 0, cardFlipped = false;
+let scores = {wrong:0,hard:0,right:0,easy:0};
+let cardStatuses = [];
+let obStep = 0;
+let selectedCtx = 'colégio', selectedSubj = null, selectedHint = '';
+let pomoRunning = false, pomoInterval = null, pomoDur = 25*60, pomoRem = 25*60, pomoSessType = 'focus', pomoSessCount = 0, pomoFocusSec = 0;
+const sessDur = {focus:25*60,short:5*60,long:15*60};
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+function goTo(s) {
+  if(curScreen!=='onboard') prevScreen = curScreen;
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  curScreen = s;
+  // update nav highlights
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('#screen-'+s+' .ni').forEach(n=>{
+    if(n.querySelector('.ni-label')&&['home','explore','create','pomodoro','profile'].includes(s)&&
+       n.onclick&&n.onclick.toString().includes("'"+s+"'")){n.classList.add('active');}
+  });
+}
+function goBack() { goTo(prevScreen||'home'); }
+
+// ═══════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════
+const obData = [
+  {icon:'🧠',h:'Aprenda de verdade,<br>não só decore.',p:'O EstudaAí usa IA para transformar qualquer conteúdo em flashcards personalizados para o seu nível de estudo.',btn:'Próximo →',skip:'Já tenho conta — Entrar'},
+  {icon:'🎯',h:'Matérias específicas,<br>não genéricas.',p:'Escolha exatamente o tópico que precisa: Direito Civil — Contratos, Física — Mecânica, Business English. A IA gera cards ultra-precisos.',btn:'Próximo →',skip:'Pular'},
+  {icon:'🚀',h:'Pronto para começar?',p:'7 dias grátis. Sem precisar de cartão. Cancele quando quiser.',btn:'Criar conta grátis →',skip:'Entrar na minha conta'},
+];
+function obNext() {
+  obStep++;
+  if(obStep>=obData.length){finishOnboard();return;}
+  const d = obData[obStep];
+  document.getElementById('ob-icon').textContent = d.icon;
+  document.getElementById('ob-h').innerHTML = d.h;
+  document.getElementById('ob-p').textContent = d.p;
+  document.getElementById('ob-main').textContent = d.btn;
+  document.getElementById('ob-skip').textContent = d.skip;
+  document.querySelectorAll('.ob-step').forEach((s,i)=>s.classList.toggle('done',i<=obStep));
+}
+function finishOnboard() {
+  renderHome();
+  goTo('home');
+}
+
+// ═══════════════════════════════════
+// HOME
+// ═══════════════════════════════════
+function renderHome() {
+  const h=new Date().getHours();
+  document.getElementById('greet').textContent = h<12?'Bom dia! ☀️':h<18?'Boa tarde! 🌤️':'Boa noite! 🌙';
+  renderDecks(MY_DECKS);
+  renderRecent();
+}
+
+function renderDecks(decks) {
+  const cont = document.getElementById('decks-container');
+  cont.innerHTML = decks.map(d=>`
+    <div class="deck" style="background:${d.color};border:1px solid ${d.border}" onclick="openDeck(${MY_DECKS.indexOf(d)})">
+      <div class="deck-emoji">${d.emoji}</div>
+      <div class="deck-name">${d.name}</div>
+      <div class="deck-meta">${d.sub} · ${d.cards.length} cards</div>
+      <div class="deck-prog"><div class="deck-prog-fill" style="width:${d.prog}%;background:${d.border}"></div></div>
+    </div>
+  `).join('')+'<div class="deck" style="border:1px dashed var(--border2);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;min-width:120px" onclick="goTo(\'create\')"><div style="font-size:28px;margin-bottom:6px">➕</div><div style="font-size:12px;color:var(--sub);font-weight:600;text-align:center">Criar deck</div></div>';
+}
+
+function filterDecks(cat, el) {
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat==='all' ? MY_DECKS : MY_DECKS.filter(d=>d.context===cat);
+  renderDecks(filtered.length?filtered:MY_DECKS);
+}
+
+function renderRecent() {
+  const el = document.getElementById('recent-list');
+  el.innerHTML = MY_DECKS.slice(0,3).map(d=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer" onclick="openDeck(${MY_DECKS.indexOf(d)})">
+      <div style="width:44px;height:44px;border-radius:13px;background:${d.color};border:1px solid ${d.border};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${d.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:800">${d.name}</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:2px">${d.sub}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:900;color:${d.prog>=70?'var(--green)':d.prog>=40?'var(--gold)':'var(--pink)'}">${d.prog}%</div>
+        <div style="font-size:10px;color:var(--sub)">${d.cards.length} cards</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════
+// FLASHCARD STUDY
+// ═══════════════════════════════════
+function openDeck(idx) {
+  curDeck = MY_DECKS[idx];
+  cardIdx = 0; cardFlipped = false;
+  scores = {wrong:0,hard:0,right:0,easy:0};
+  cardStatuses = new Array(curDeck.cards.length).fill('new');
+  document.getElementById('fc-title').textContent = curDeck.name;
+  document.getElementById('fc-sub').textContent = curDeck.sub+' · '+curDeck.cards.length+' cards';
+  document.getElementById('fc-emoji').textContent = curDeck.emoji;
+  document.getElementById('complete-screen').classList.remove('show');
+  document.getElementById('fc-study-view').style.display = 'flex';
+  renderCard();
+  renderCardList();
+  goTo('fc');
+}
+
+function renderCard() {
+  const c = curDeck.cards[cardIdx];
+  document.getElementById('fc-q').textContent = c.q;
+  document.getElementById('fc-a').textContent = c.a;
+  document.getElementById('fc-card').classList.remove('flipped');
+  document.getElementById('rate-row').style.display = 'none';
+  cardFlipped = false;
+  // progress
+  const pct = (cardIdx/curDeck.cards.length)*100;
+  document.getElementById('fc-prog').style.width = pct+'%';
+  document.getElementById('fc-prog-l').textContent = `Card ${cardIdx+1} de ${curDeck.cards.length}`;
+  const rightCount = scores.right+scores.easy;
+  document.getElementById('fc-score-l').textContent = `✓ ${rightCount} acertos`;
+  // dots
+  const dots = document.getElementById('swipe-ind');
+  dots.innerHTML = curDeck.cards.map((_,i)=>`<div class="swipe-dot${i===cardIdx?' active':''}"></div>`).join('');
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('fc-card').classList.toggle('flipped',cardFlipped);
+  if(cardFlipped) document.getElementById('rate-row').style.display = 'flex';
+}
+
+function rateCard(r) {
+  scores[r]++;
+  cardStatuses[cardIdx] = r==='easy'?'right':r;
+  if(cardIdx<curDeck.cards.length-1){
+    cardIdx++;
+    renderCard();
+    renderCardList();
+  } else {
+    showComplete();
+  }
+}
+
+function showComplete() {
+  document.getElementById('fc-study-view').style.display = 'none';
+  document.getElementById('complete-screen').classList.add('show');
+  const total = scores.wrong+scores.hard+scores.right+scores.easy;
+  const acc = total ? Math.round(((scores.right+scores.easy)/total)*100) : 0;
+  document.getElementById('complete-sub').textContent = `Taxa de acerto: ${acc}% · ${total} cards revisados`;
+  document.getElementById('cs-right').textContent = scores.right+scores.easy;
+  document.getElementById('cs-hard').textContent = scores.hard;
+  document.getElementById('cs-wrong').textContent = scores.wrong;
+}
+
+function restartDeck() {
+  cardIdx = 0; cardFlipped = false;
+  scores = {wrong:0,hard:0,right:0,easy:0};
+  cardStatuses = new Array(curDeck.cards.length).fill('new');
+  document.getElementById('complete-screen').classList.remove('show');
+  document.getElementById('fc-study-view').style.display = 'flex';
+  renderCard();
+  renderCardList();
+}
+
+function renderCardList() {
+  const list = document.getElementById('clist');
+  list.innerHTML = curDeck.cards.map((c,i)=>{
+    const s = cardStatuses[i]||'new';
+    const col = {right:'var(--green)',hard:'var(--gold)',wrong:'var(--pink)',new:'var(--border2)'}[s];
+    return `<div class="ci" onclick="jumpTo(${i})">
+      <div class="ci-num">${i+1}</div>
+      <div class="ci-body"><div class="ci-q">${c.q}</div><div class="ci-a">${c.a.substring(0,60)}${c.a.length>60?'...':''}</div></div>
+      <div class="ci-status" style="background:${col}"></div>
+    </div>`;
+  }).join('');
+}
+
+function jumpTo(i) {
+  cardIdx = i;
+  cardFlipped = false;
+  renderCard();
+  document.querySelector('#screen-fc .scroll').scrollTop = 0;
+}
+
+// ═══════════════════════════════════
+// EXPLORE / SUBCATS
+// ═══════════════════════════════════
+function openSubcats(subject, emoji, context) {
+  document.getElementById('subcat-title').textContent = subject;
+  document.getElementById('subcat-sub').textContent = 'Escolha o tópico';
+  document.getElementById('subcat-emoji').textContent = emoji;
+
+  const subs = SUBCATS[subject]?.[context] || [];
+  const list = document.getElementById('subcat-list');
+
+  if(!subs.length) {
+    list.innerHTML = `<div style="text-align:center;padding:40px 24px;color:var(--sub)">
+      <div style="font-size:40px;margin-bottom:12px">🤖</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px">IA vai criar para você!</div>
+      <div style="font-size:13px;line-height:1.6">Cole qualquer conteúdo de ${subject} na aba Criar e a IA gera os flashcards específicos.</div>
+      <button onclick="presetCreate('${subject}','${emoji}','${context}')" style="margin-top:20px;padding:14px 24px;background:var(--accent);border:none;border-radius:14px;color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;cursor:pointer">✨ Criar com IA</button>
+    </div>`;
+  } else {
+    list.innerHTML = subs.map(s=>`
+      <div class="subcat-item" onclick="presetCreate('${subject} — ${s.n}','${s.i}','${context}','${s.hint}')">
+        <div class="subcat-icon" style="background:rgba(123,108,255,.12)">${s.i}</div>
+        <div class="subcat-text">
+          <div class="subcat-name">${s.n}</div>
+          <div class="subcat-desc">${s.d}</div>
+        </div>
+        <div class="subcat-badge">Criar →</div>
+      </div>
+    `).join('');
+  }
+  goTo('subcat');
+}
+
+function presetCreate(subject, emoji, context, hint='') {
+  // Pre-fill create screen
+  document.querySelectorAll('.ctx-btn').forEach(b=>b.classList.remove('sel'));
+  const ctxMap = {colégio:0,faculdade:1,concurso:2,idioma:3};
+  const buttons = document.querySelectorAll('.ctx-btn');
+  if(buttons[ctxMap[context]]) buttons[ctxMap[context]].classList.add('sel');
+  selectedCtx = context;
+  selectedSubj = subject;
+  selectedHint = hint;
+  document.getElementById('subj-name').textContent = subject;
+  document.getElementById('subj-val').textContent = hint||'Tópico selecionado';
+  document.getElementById('deck-in').value = subject;
+  goTo('create');
+}
+
+function searchCats(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('.cat-card').forEach(c=>{
+    const txt = c.textContent.toLowerCase();
+    c.closest('.cat-card').style.display = txt.includes(q)||!q ? '' : 'none';
+  });
+}
+
+// ═══════════════════════════════════
+// SUBJECT PICKER MODAL
+// ═══════════════════════════════════
+const ctxSubjects = {
+  colégio: [{n:'Matemática',i:'🔢'},{n:'Ciências',i:'🔬'},{n:'História',i:'📜'},{n:'Linguagens',i:'📖'},{n:'Geografia',i:'🌍'},{n:'Filosofia',i:'🤔'},{n:'Sociologia',i:'👥'},{n:'Artes',i:'🎨'}],
+  faculdade: [{n:'Direito',i:'⚖️'},{n:'Medicina',i:'🩺'},{n:'Engenharia',i:'⚙️'},{n:'Administração',i:'📊'},{n:'Psicologia',i:'🧠'},{n:'Contabilidade',i:'💰'},{n:'Economia',i:'📈'},{n:'TI / Computação',i:'💻'},{n:'Arquitetura',i:'🏛️'},{n:'Pedagogia',i:'📚'}],
+  concurso: [{n:'Dir. Constitucional',i:'📋'},{n:'Dir. Administrativo',i:'🏛️'},{n:'Língua Portuguesa',i:'📝'},{n:'Raciocínio Lógico',i:'🔢'},{n:'Informática',i:'💻'},{n:'Contabilidade Pública',i:'💰'},{n:'Atualidades',i:'🌎'},{n:'Legislação Específica',i:'📜'}],
+  idioma: [{n:'Inglês',i:'🇬🇧'},{n:'Espanhol',i:'🇪🇸'},{n:'Chinês',i:'🇨🇳'},{n:'Francês',i:'🇫🇷'},{n:'Alemão',i:'🇩🇪'},{n:'Italiano',i:'🇮🇹'},{n:'Japonês',i:'🇯🇵'}],
+};
+
+function selectCtx(el, ctx) {
+  document.querySelectorAll('.ctx-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedCtx = ctx;
+  selectedSubj = null;
+  document.getElementById('subj-name').textContent = 'Selecionar matéria';
+  document.getElementById('subj-val').textContent = 'Toque para escolher';
+}
+
+function openSubjectPicker() {
+  const subs = ctxSubjects[selectedCtx]||[];
+  const list = document.getElementById('modal-subj-list');
+  const ctxNames = {colégio:'Colégio / ENEM',faculdade:'Faculdade',concurso:'Concurso',idioma:'Idiomas'};
+  document.getElementById('modal-title').textContent = ctxNames[selectedCtx]||'Matérias';
+  document.getElementById('modal-sub').textContent = 'Selecione para que a IA gere cards muito mais precisos';
+  list.innerHTML = subs.map(s=>`
+    <div onclick="pickSubject('${s.n}','${s.i}')" style="display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer">
+      <span style="font-size:22px">${s.i}</span>
+      <span style="font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:700;flex:1">${s.n}</span>
+      <span style="color:var(--muted)">›</span>
+    </div>
+  `).join('')+`<div onclick="pickSubject('Outra matéria','📚')" style="display:flex;align-items:center;gap:12px;padding:13px 0;cursor:pointer">
+    <span style="font-size:22px">📚</span>
+    <span style="font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:700;flex:1;color:var(--sub)">Outra matéria</span>
+    <span style="color:var(--muted)">›</span>
+  </div>`;
+  document.getElementById('subj-modal').classList.add('open');
+}
+
+function pickSubject(name, emoji) {
+  selectedSubj = name;
+  document.getElementById('subj-name').textContent = emoji+' '+name;
+  document.getElementById('subj-val').textContent = 'Clique para mudar o tópico';
+  document.getElementById('subj-modal').classList.remove('open');
+}
+
+function closeSubjModal(e) {
+  if(e.target===document.getElementById('subj-modal'))
+    document.getElementById('subj-modal').classList.remove('open');
+}
+
+// ═══════════════════════════════════
+// AI GENERATION
+// ═══════════════════════════════════
+async function generateCards() {
+  const content = document.getElementById('content-in').value.trim();
+  const deckName = document.getElementById('deck-in').value.trim() || selectedSubj || 'Novo Deck';
+  const lang = document.getElementById('lang-sel').value;
+  const qty = document.getElementById('qty-sel').value;
+
+  if(!content){showToast('⚠️ Cole um conteúdo primeiro!');return;}
+
+  const btn = document.getElementById('gen-btn');
+  const icon = document.getElementById('gen-icon');
+  const txt = document.getElementById('gen-txt');
+  btn.disabled = true;
+  icon.innerHTML = '<div class="ldots"><span></span><span></span><span></span></div>';
+  txt.textContent = 'Gerando...';
+
+  const aiOut = document.getElementById('ai-out');
+  const aiBody = document.getElementById('ai-body');
+  aiOut.classList.add('show');
+  aiBody.innerHTML = '<div style="color:var(--sub);font-size:13px;padding:8px 0">Analisando o conteúdo e criando flashcards específicos...</div>';
+  document.getElementById('ai-pulse').style.display = 'block';
+  document.getElementById('ai-lbl').textContent = 'Gerando com IA...';
+
+  const langMap = {pt:'português brasileiro',en:'English',es:'español',zh:'中文 (Mandarim simplificado)'};
+  const ctxHints = {
+    colégio:'Este conteúdo é para aluno de ensino médio preparando para vestibular/ENEM. Use linguagem acessível e foque nos tópicos cobrados em exames.',
+    faculdade:'Conteúdo universitário. Use terminologia técnica correta e aprofunde nos conceitos. Cards devem ser adequados para provas de faculdade e OAB/CRM/etc.',
+    concurso:'Conteúdo para concurso público. Foque em definições legais, artigos de lei, jurisprudência, posicionamentos de bancas como CESPE, FGV, FCC. Seja preciso e técnico.',
+    idioma:'Conteúdo de idiomas. Crie cards de vocabulário com tradução, exemplos de uso em frases reais e contexto. Inclua pronúncia quando relevante.'
+  };
+
+  const subjContext = selectedSubj ? `\nMATÉRIA ESPECÍFICA: ${selectedSubj}${selectedHint?` (foco em: ${selectedHint})`:''}` : '';
+
+  const prompt = `Você é um especialista em criação de flashcards educacionais.
+
+CONTEXTO: ${ctxHints[selectedCtx]||''}${subjContext}
+IDIOMA DOS FLASHCARDS: ${langMap[lang]}
+QUANTIDADE: exatamente ${qty} flashcards
+
+REGRAS OBRIGATÓRIAS:
+- Perguntas diretas e específicas (evite perguntas muito amplas)
+- Respostas completas mas concisas (máximo 3 frases)
+- Foque nos pontos mais importantes e cobrados em avaliações
+- Adapte o nível de linguagem ao contexto (${selectedCtx})
+- Se for idioma, inclua exemplos de uso em frases
+
+Responda APENAS com JSON válido, sem texto extra:
+{"flashcards":[{"q":"pergunta","a":"resposta"}]}
+
+CONTEÚDO PARA GERAR OS FLASHCARDS:
+${content}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    const cards = parsed.flashcards||[];
+    if(!cards.length) throw new Error('Nenhum card gerado');
+
+    // Add to decks
+    const emoji = selectedCtx==='concurso'?'⚖️':selectedCtx==='faculdade'?'🎓':selectedCtx==='idioma'?'🌍':'📚';
+    const colors = {colégio:'rgba(123,108,255,.15)',faculdade:'rgba(77,166,255,.15)',concurso:'rgba(255,203,71,.15)',idioma:'rgba(61,219,168,.15)'};
+    const borders = {colégio:'rgba(123,108,255,.3)',faculdade:'rgba(77,166,255,.3)',concurso:'rgba(255,203,71,.3)',idioma:'rgba(61,219,168,.3)'};
+    const newDeck = {name:deckName,emoji,sub:selectedSubj||selectedCtx,context:selectedCtx,color:colors[selectedCtx],border:borders[selectedCtx],prog:0,cards};
+    MY_DECKS.unshift(newDeck);
+
+    document.getElementById('ai-pulse').style.animation = 'none';
+    document.getElementById('ai-lbl').textContent = `✓ ${cards.length} flashcards criados!`;
+    document.getElementById('ai-lbl').style.color = 'var(--green)';
+
+    aiBody.innerHTML = cards.map((c,i)=>`
+      <div class="result-card fu" style="animation-delay:${i*0.05}s">
+        <div class="rc-num">Q${i+1}</div>
+        <div class="rc-q">${c.q}</div>
+        <div class="rc-a">${c.a}</div>
+      </div>
+    `).join('')+`
+    <button onclick="openDeck(0)" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;background:var(--accent);border:none;border-radius:14px;color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 8px 30px rgba(123,108,255,.4)">
+      🃏 Estudar agora →
+    </button>`;
+
+    showToast(`✨ ${cards.length} cards criados para "${deckName}"!`);
+    renderDecks(MY_DECKS);
+
+  } catch(e) {
+    aiBody.innerHTML = `<div style="color:var(--pink);font-size:13px;padding:8px 0">⚠️ Erro: ${e.message}. Tente novamente.</div>`;
+    document.getElementById('ai-lbl').textContent = 'Erro na geração';
+    document.getElementById('ai-lbl').style.color = 'var(--pink)';
+  } finally {
+    btn.disabled = false;
+    icon.textContent = '✨';
+    txt.textContent = 'Gerar Flashcards';
+  }
+}
+
+// ═══════════════════════════════════
+// POMODORO
+// ═══════════════════════════════════
+function setSess(type, el) {
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  pomoSessType = type;
+  pomoDur = sessDur[type];
+  pomoRem = pomoDur;
+  if(pomoRunning){clearInterval(pomoInterval);pomoRunning=false;document.getElementById('pc-main').textContent='▶';}
+  document.getElementById('p-mode').textContent = 'Pronto';
+  updatePomoUI();
+}
+
+function updatePomoUI() {
+  const m = Math.floor(pomoRem/60).toString().padStart(2,'0');
+  const s = (pomoRem%60).toString().padStart(2,'0');
+  document.getElementById('p-time').textContent = `${m}:${s}`;
+  const pct = 1-(pomoRem/pomoDur);
+  document.getElementById('p-fill').style.strokeDashoffset = 597*(1-pct);
+  const col = pomoSessType==='focus'?'var(--accent)':pomoSessType==='short'?'var(--green)':'var(--gold)';
+  document.getElementById('p-fill').style.stroke = col;
+}
+
+function togglePomo() {
+  if(pomoRunning){
+    clearInterval(pomoInterval);pomoRunning=false;
+    document.getElementById('pc-main').textContent='▶';
+    document.getElementById('p-mode').textContent='Pausado ⏸';
+  } else {
+    pomoRunning=true;
+    document.getElementById('pc-main').textContent='⏸';
+    document.getElementById('p-mode').textContent=pomoSessType==='focus'?'🎯 Focando...':pomoSessType==='short'?'☕ Pausa curta':'🛋️ Pausa longa';
+    pomoInterval=setInterval(()=>{
+      if(pomoRem>0){
+        pomoRem--;
+        if(pomoSessType==='focus') pomoFocusSec++;
+        updatePomoUI();
+        if(pomoSessType==='focus'){
+          const m=Math.floor(pomoFocusSec/60);
+          document.getElementById('ss-min').textContent=m>59?`${Math.floor(m/60)}h${m%60}m`:m>0?`${m}min`:`${pomoFocusSec}s`;
+        }
+      } else {
+        clearInterval(pomoInterval);pomoRunning=false;
+        document.getElementById('pc-main').textContent='▶';
+        if(pomoSessType==='focus'){
+          pomoSessCount++;
+          document.getElementById('ss-today').textContent=pomoSessCount;
+          document.getElementById('p-session').textContent=`Sessão ${pomoSessCount+1} de 4`;
+          addPomoLog();
+          showToast('🎉 Sessão completa! Hora de descansar.');
+        } else {
+          showToast('⚡ Pausa encerrada! Hora de focar.');
+        }
+        pomoRem=pomoDur;
+        updatePomoUI();
+        document.getElementById('p-mode').textContent='Concluído ✓';
+      }
+    },1000);
+  }
+}
+
+function resetPomo(){clearInterval(pomoInterval);pomoRunning=false;pomoRem=pomoDur;document.getElementById('pc-main').textContent='▶';document.getElementById('p-mode').textContent='Pronto';updatePomoUI();}
+function skipPomo(){clearInterval(pomoInterval);pomoRunning=false;pomoRem=0;updatePomoUI();showToast('Sessão pulada');}
+
+function addPomoLog() {
+  const log = document.getElementById('pomo-log');
+  if(log.querySelector('div[style*="text-align"]')) log.innerHTML='';
+  const now = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const task = document.getElementById('pomo-task').value;
+  const item = document.createElement('div');
+  item.className='pomo-log-item';
+  item.innerHTML=`<span class="pli-icon">🎯</span><div class="pli-text"><div style="font-weight:600;margin-bottom:2px">Sessão de foco — 25 min</div><div style="font-size:11px;color:var(--sub)">${task.replace(/^. /,'')}</div></div><span class="pli-time">${now}</span><span class="pli-check">✓</span>`;
+  log.prepend(item);
+}
+
+// ═══════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════
+function updateClock(){const n=new Date();document.getElementById('clk').textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+updateClock();setInterval(updateClock,20000);
+updatePomoUI();
+
+// ═══════════════════════════════════
+// TOAST
+// ═══════════════════════════════════
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ═══════════════════════════════════
+// SERVICE WORKER REGISTRATION
+// ═══════════════════════════════════
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
